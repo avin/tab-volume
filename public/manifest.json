@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Volume",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Per-site volume, mono, equalizer, compressor, and limiter for Chrome tab audio.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "offscreen", "storage", "tabCapture"],
@@ -10,11 +10,11 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Tab Volume",
+    "default_title": "Tab Volume — processing off",
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icons/tab-volume-16.png",
-      "32": "icons/tab-volume-32.png"
+      "16": "icons/tab-volume-off-16.png",
+      "32": "icons/tab-volume-off-32.png"
     }
   },
   "icons": {

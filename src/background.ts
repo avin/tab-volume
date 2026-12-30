@@ -65,6 +65,28 @@ async function stopTab(tabId: number): Promise<void> {
   }
 }
 
+async function refreshAction(tabId: number): Promise<void> {
+  const captures = await chrome.tabCapture.getCapturedTabs();
+  const capturing = captures.some(
+    (capture) => capture.tabId === tabId && capture.status === "active",
+  );
+  const processing =
+    capturing &&
+    (await hasOffscreen()) &&
+    (await request<string | null>({ target: "audio", type: "status", tabId })) !== null;
+  const icon = processing ? "tab-volume" : "tab-volume-off";
+  await Promise.all([
+    chrome.action.setIcon({
+      tabId,
+      path: { 16: `icons/${icon}-16.png`, 32: `icons/${icon}-32.png` },
+    }),
+    chrome.action.setTitle({
+      tabId,
+      title: processing ? "Tab Volume — processing audio" : "Tab Volume — processing off",
+    }),
+  ]);
+}
+
 async function openTab(tabId: number): Promise<TabState> {
   const hostname = await tabHostname(tabId);
   const key = bypassKey(tabId);
@@ -115,15 +137,28 @@ chrome.runtime.onMessage.addListener((message: BackgroundMessage, _sender, sendR
 });
 
 chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
-  if (change.url === undefined && change.status !== "loading") {
+  const navigating = change.url !== undefined || change.status === "loading";
+  if (!navigating && change.status !== "complete") {
     return;
   }
   const hostname = hostnameFromUrl(change.url ?? tab.pendingUrl ?? tab.url);
   void enqueue(async () => {
-    if (await hasOffscreen()) {
+    if (!(await hasOffscreen())) {
+      return;
+    }
+    if (navigating) {
       await request({ target: "audio", type: "navigate", tabId, hostname });
     }
+    if (change.status === "complete") {
+      await refreshAction(tabId);
+    }
   }).catch(console.error);
+});
+
+chrome.tabCapture.onStatusChanged.addListener(({ tabId, status }) => {
+  if (status !== "pending") {
+    void enqueue(() => refreshAction(tabId)).catch(console.error);
+  }
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

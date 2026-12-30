@@ -15,7 +15,7 @@ A Chrome extension with per-site volume and audio effects.
 
 ## Use
 
-Click the toolbar icon in a tab to apply its site's profile. Chrome requires this click for each new tab. Audio processing continues after the popup closes. Use the processing switch to bypass the effects for that tab.
+Click the toolbar icon in a tab to apply its site's profile. Chrome requires this click for each new tab. The icon is blue while audio processing is active and gray when it is off. Audio processing continues after the popup closes. Use the processing switch to bypass the effects for that tab.
 
 Changes save locally in Chrome and apply to other tabs of the same hostname where processing is already active. Subdomains have separate profiles. **Reset** restores all controls for the current hostname.
 
