@@ -3,11 +3,18 @@
   border-top: 1px solid var(--line);
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
 .tabs {
   display: flex;
   gap: 22px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--line);
 }
 
 .tabs button {

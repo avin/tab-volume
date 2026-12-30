@@ -19,6 +19,8 @@ Click the toolbar icon in a tab to apply its site's profile. Chrome requires thi
 
 Changes save locally in Chrome and apply to other tabs of the same hostname where processing is already active. Subdomains have separate profiles. **Reset** restores all controls for the current hostname.
 
+Each effect has a **Preset** menu. Editing its controls saves a **Custom** preset for that site. You can switch to a built-in preset or **Default** and recall **Custom** later.
+
 The extension processes tab audio on your device. It stores settings locally and requests access to the active tab when you open the popup.
 
 ## Development

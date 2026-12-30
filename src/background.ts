@@ -1,6 +1,6 @@
 import { errorMessage, request, respond, type BackgroundMessage, type TabState } from "./messaging";
 import { hostnameFromUrl, type Profile } from "./profile";
-import { readProfile, watchProfiles } from "./profile-storage";
+import { readProfile, readSiteProfile, watchProfiles } from "./profile-storage";
 
 const OFFSCREEN_PAGE = "offscreen.html";
 let operations: Promise<unknown> = Promise.resolve();
@@ -68,18 +68,18 @@ async function stopTab(tabId: number): Promise<void> {
 async function openTab(tabId: number): Promise<TabState> {
   const hostname = await tabHostname(tabId);
   const key = bypassKey(tabId);
-  const [profile, bypass] = await Promise.all([
-    readProfile(hostname),
+  const [siteProfile, bypass] = await Promise.all([
+    readSiteProfile(hostname),
     chrome.storage.session.get(key),
   ]);
   if (bypass[key] === true) {
-    return { tabId, hostname, profile, enabled: false };
+    return { tabId, hostname, siteProfile, enabled: false };
   }
   try {
-    await startTab(tabId, hostname, profile);
-    return { tabId, hostname, profile, enabled: true };
+    await startTab(tabId, hostname, siteProfile.profile);
+    return { tabId, hostname, siteProfile, enabled: true };
   } catch (error) {
-    return { tabId, hostname, profile, enabled: false, error: errorMessage(error) };
+    return { tabId, hostname, siteProfile, enabled: false, error: errorMessage(error) };
   }
 }
 

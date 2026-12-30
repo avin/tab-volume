@@ -1,0 +1,41 @@
+.field {
+  position: relative;
+  width: 132px;
+}
+
+.field::after {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--secondary);
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.select {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 28px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  appearance: none;
+  background: #fff;
+  color: #181a20;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--tertiary);
+}
+
+:global([data-keyboard-navigation]) .select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

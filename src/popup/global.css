@@ -34,7 +34,11 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible {
+main:not([data-keyboard-navigation]) :is(button, input, select):focus {
+  outline: none;
+}
+
+[data-keyboard-navigation] button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }

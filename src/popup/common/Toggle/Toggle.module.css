@@ -55,7 +55,7 @@
   transform: translateX(13px);
 }
 
-.toggle input:focus-visible + .track {
+:global([data-keyboard-navigation]) .toggle input:focus-visible + .track {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }

@@ -65,12 +65,11 @@
   background: var(--accent);
 }
 
-.control:is(:hover, :focus-within) .thumb {
+.control:hover .thumb {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #4947c51c;
 }
 
-.control:has(input:focus-visible) {
+:global([data-keyboard-navigation]) .control:has(input:focus-visible) {
   border-radius: 6px;
   outline: 2px solid var(--focus);
   outline-offset: -2px;

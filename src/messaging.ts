@@ -1,9 +1,10 @@
+import type { SiteProfile } from "./effect-presets";
 import type { Profile } from "./profile";
 
 export interface TabState {
   tabId: number;
   hostname: string;
-  profile: Profile;
+  siteProfile: SiteProfile;
   enabled: boolean;
   error?: string;
 }

@@ -1,48 +1,67 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import type { SiteProfile } from "@/effect-presets";
 import { errorMessage } from "@/messaging";
-import { saveProfile, watchProfile } from "@/profile-storage";
-import type { Profile } from "@/profile";
+import { readSiteProfile, saveSiteProfile, watchSiteProfile } from "@/profile-storage";
 
-export function useSiteProfile(hostname: string, initialProfile: Profile) {
-  const [profile, setProfile] = useState(initialProfile);
+export function useSiteProfile(hostname: string, initialProfile: SiteProfile) {
+  const [siteProfile, setSiteProfile] = useState(initialProfile);
   const [saveError, setSaveError] = useState("");
   const currentProfile = useRef(initialProfile);
-  const pendingWrites = useRef(0);
-  const latestWrite = useRef(0);
+  const latestSave = useRef(Promise.resolve());
 
-  function showProfile(value: Profile) {
+  function showProfile(value: SiteProfile) {
     currentProfile.current = value;
-    setProfile(value);
+    setSiteProfile(value);
   }
 
   useEffect(() => {
-    return watchProfile(hostname, (value) => {
-      // Storage events can echo older slider positions while a newer write is pending.
-      if (pendingWrites.current === 0) {
+    let revision = 0;
+    async function synchronize() {
+      const read = ++revision;
+      const saving = latestSave.current;
+      await saving;
+      if (read !== revision || saving !== latestSave.current) {
+        return;
+      }
+
+      const value = await readSiteProfile(hostname);
+      if (read === revision && saving === latestSave.current) {
         showProfile(value);
       }
-    });
+    }
+
+    function onChanged() {
+      void synchronize().catch(console.error);
+    }
+    const unsubscribe = watchSiteProfile(hostname, onChanged);
+    onChanged();
+    return () => {
+      revision++;
+      unsubscribe();
+    };
   }, [hostname]);
 
-  async function updateProfile(patch: Partial<Profile>) {
-    const next = { ...currentProfile.current, ...patch };
-    const write = ++latestWrite.current;
-    pendingWrites.current++;
+  function updateProfile(update: (current: SiteProfile) => SiteProfile) {
+    const next = update(currentProfile.current);
+    if (next === currentProfile.current) {
+      return;
+    }
     showProfile(next);
 
-    try {
-      await saveProfile(hostname, next);
-      if (write === latestWrite.current) {
-        setSaveError("");
-      }
-    } catch (error) {
-      if (write === latestWrite.current) {
-        setSaveError(`Could not save this profile. ${errorMessage(error)}`);
-      }
-    } finally {
-      pendingWrites.current--;
-    }
+    const saving = saveSiteProfile(hostname, next).then(
+      () => {
+        if (saving === latestSave.current) {
+          setSaveError("");
+        }
+      },
+      (error: unknown) => {
+        if (saving === latestSave.current) {
+          setSaveError(`Could not save this profile. ${errorMessage(error)}`);
+        }
+      },
+    );
+    latestSave.current = saving;
   }
 
-  return { profile, saveError, updateProfile };
+  return { siteProfile, saveError, updateProfile };
 }
