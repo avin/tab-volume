@@ -27,8 +27,8 @@
   width: 32px;
   height: 19px;
   border-radius: 20px;
-  background: #d7d9e3;
-  box-shadow: inset 0 0 0 1px #8c91a5;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--control-border);
   pointer-events: none;
   transition: background-color 120ms ease;
 }
@@ -41,7 +41,7 @@
   height: 13px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px #1516252b;
+  box-shadow: 0 1px 3px var(--shadow);
   content: "";
   transition: transform 120ms ease;
 }

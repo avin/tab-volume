@@ -55,6 +55,6 @@
   left: calc(50% - 0.5px);
   width: 1px;
   height: 4px;
-  background: #a4a8ba;
+  background: var(--control-border);
   content: "";
 }

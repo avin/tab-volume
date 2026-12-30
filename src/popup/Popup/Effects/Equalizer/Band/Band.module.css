@@ -34,7 +34,7 @@
   inset-block: 7px;
   width: 3px;
   border-radius: 4px;
-  background: #d4d6e2;
+  background: var(--track);
   pointer-events: none;
 }
 
@@ -53,10 +53,10 @@
   left: 50%;
   width: 16px;
   height: 10px;
-  border: 1px solid #8787ac;
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   background: #fff;
-  box-shadow: 0 1px 2px #29294a20;
+  box-shadow: 0 1px 2px var(--shadow);
   transform: translate(-50%, -50%);
 }
 

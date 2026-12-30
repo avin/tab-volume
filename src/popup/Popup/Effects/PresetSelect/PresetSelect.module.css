@@ -25,7 +25,7 @@
   border-radius: 8px;
   appearance: none;
   background: #fff;
-  color: #181a20;
+  color: var(--text);
   font-size: 12px;
   font-weight: 400;
   cursor: pointer;

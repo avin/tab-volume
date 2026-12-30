@@ -21,11 +21,11 @@
   right: 0;
   left: 0;
   height: calc(var(--eq-travel) - 13px);
-  border-block: 1px dashed #e2e4ec;
+  border-block: 1px dashed var(--line);
   background: linear-gradient(
     transparent calc(50% - 0.5px),
-    #e2e4ec 0,
-    #e2e4ec calc(50% + 0.5px),
+    var(--line) 0,
+    var(--line) calc(50% + 0.5px),
     transparent 0
   );
   content: "";
