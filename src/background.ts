@@ -1,0 +1,141 @@
+import { errorMessage, request, respond, type BackgroundMessage, type TabState } from "./messaging";
+import { hostnameFromUrl, type Profile } from "./profile";
+import { readProfile, watchProfiles } from "./profile-storage";
+
+const OFFSCREEN_PAGE = "offscreen.html";
+let operations: Promise<unknown> = Promise.resolve();
+
+// Serialize profile updates with capture startup and shutdown.
+function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+  const result = operations.then(operation);
+  operations = result.catch(() => undefined);
+  return result;
+}
+
+async function hasOffscreen(): Promise<boolean> {
+  const documents = await chrome.runtime.getContexts({
+    contextTypes: ["OFFSCREEN_DOCUMENT"],
+    documentUrls: [chrome.runtime.getURL(OFFSCREEN_PAGE)],
+  });
+  return documents.length !== 0;
+}
+
+async function ensureOffscreen(): Promise<void> {
+  if (!(await hasOffscreen())) {
+    await chrome.offscreen.createDocument({
+      url: OFFSCREEN_PAGE,
+      reasons: ["USER_MEDIA"],
+      justification: "Process and play the audio of tabs enabled by the user.",
+    });
+  }
+}
+
+function bypassKey(tabId: number): string {
+  return `bypass:${tabId}`;
+}
+
+async function tabHostname(tabId: number): Promise<string> {
+  const tab = await chrome.tabs.get(tabId);
+  const hostname = hostnameFromUrl(tab.url);
+  if (!hostname) {
+    throw new Error("Open an HTTP or HTTPS page to control its audio.");
+  }
+  return hostname;
+}
+
+async function startTab(tabId: number, hostname: string, profile: Profile): Promise<void> {
+  await ensureOffscreen();
+  const capturedHost = await request<string | null>({ target: "audio", type: "status", tabId });
+  if (capturedHost === hostname) {
+    return;
+  }
+  if (capturedHost !== null) {
+    await stopTab(tabId);
+  }
+  if ((await tabHostname(tabId)) !== hostname) {
+    throw new Error("The tab navigated to another site.");
+  }
+  const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
+  await request({ target: "audio", type: "start", tabId, hostname, streamId, profile });
+}
+
+async function stopTab(tabId: number): Promise<void> {
+  if (await hasOffscreen()) {
+    await request({ target: "audio", type: "stop", tabId });
+  }
+}
+
+async function openTab(tabId: number): Promise<TabState> {
+  const hostname = await tabHostname(tabId);
+  const key = bypassKey(tabId);
+  const [profile, bypass] = await Promise.all([
+    readProfile(hostname),
+    chrome.storage.session.get(key),
+  ]);
+  if (bypass[key] === true) {
+    return { tabId, hostname, profile, enabled: false };
+  }
+  try {
+    await startTab(tabId, hostname, profile);
+    return { tabId, hostname, profile, enabled: true };
+  } catch (error) {
+    return { tabId, hostname, profile, enabled: false, error: errorMessage(error) };
+  }
+}
+
+async function setEnabled(tabId: number, enabled: boolean): Promise<boolean> {
+  const key = bypassKey(tabId);
+  if (enabled) {
+    const hostname = await tabHostname(tabId);
+    await startTab(tabId, hostname, await readProfile(hostname));
+    await chrome.storage.session.remove(key);
+  } else {
+    await stopTab(tabId);
+    await chrome.storage.session.set({ [key]: true });
+  }
+  return enabled;
+}
+
+chrome.runtime.onMessage.addListener((message: BackgroundMessage, _sender, sendResponse) => {
+  if (message.target !== "background") {
+    return;
+  }
+  if (message.type === "open") {
+    respond(
+      enqueue(() => openTab(message.tabId)),
+      sendResponse,
+    );
+  } else {
+    respond(
+      enqueue(() => setEnabled(message.tabId, message.enabled)),
+      sendResponse,
+    );
+  }
+  return true;
+});
+
+chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (change.url === undefined && change.status !== "loading") {
+    return;
+  }
+  const hostname = hostnameFromUrl(change.url ?? tab.pendingUrl ?? tab.url);
+  void enqueue(async () => {
+    if (await hasOffscreen()) {
+      await request({ target: "audio", type: "navigate", tabId, hostname });
+    }
+  }).catch(console.error);
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void enqueue(async () => {
+    await Promise.all([stopTab(tabId), chrome.storage.session.remove(bypassKey(tabId))]);
+  }).catch(console.error);
+});
+
+watchProfiles((hostname, profile) => {
+  void enqueue(async () => {
+    if (await hasOffscreen()) {
+      await request({ target: "audio", type: "profile", hostname, profile });
+    }
+  }).catch(console.error);
+});
