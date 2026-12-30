@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #181a20;
+  background: #fff;
+  --accent: #4947c5;
+  --accent-dark: #3735aa;
+  --secondary: #5a606e;
+  --tertiary: #656b79;
+  --line: #e7e8ee;
+  --track: #dedfe8;
+  --panel: #f8f8fb;
+  --focus: #6562dc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 440px;
+  margin: 0;
+  background: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

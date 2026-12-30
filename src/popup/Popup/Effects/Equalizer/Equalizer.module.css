@@ -1,0 +1,66 @@
+.equalizer {
+  --eq-travel: 120px;
+
+  position: relative;
+  padding: 10px 8px 10px 38px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.bands {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.bands::before {
+  position: absolute;
+  top: 26px;
+  right: 0;
+  left: 0;
+  height: calc(var(--eq-travel) - 13px);
+  border-block: 1px dashed #e2e4ec;
+  background: linear-gradient(
+    transparent calc(50% - 0.5px),
+    #e2e4ec 0,
+    #e2e4ec calc(50% + 0.5px),
+    transparent 0
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.scale {
+  position: absolute;
+  top: 29px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: calc(var(--eq-travel) - 1px);
+  color: var(--tertiary);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: right;
+}
+
+.units {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: calc(var(--eq-travel) + 38px);
+  color: var(--tertiary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: right;
+  pointer-events: none;
+}

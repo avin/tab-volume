@@ -1,0 +1,98 @@
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.value,
+.frequency {
+  position: relative;
+  color: var(--tertiary);
+  font-size: 10px;
+  font-weight: 590;
+  line-height: 15px;
+}
+
+.band[data-adjusted="true"] .value {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.control {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  height: var(--eq-travel);
+}
+
+.rail {
+  position: absolute;
+  inset-block: 7px;
+  width: 3px;
+  border-radius: 4px;
+  background: #d4d6e2;
+  pointer-events: none;
+}
+
+.gain {
+  position: absolute;
+  top: var(--gain-start);
+  left: 0;
+  width: 100%;
+  height: var(--gain-size);
+  background: var(--accent);
+}
+
+.thumb {
+  position: absolute;
+  top: var(--position);
+  left: 50%;
+  width: 16px;
+  height: 10px;
+  border: 1px solid #8787ac;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px #29294a20;
+  transform: translate(-50%, -50%);
+}
+
+.band[data-adjusted="true"] .thumb {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.control:is(:hover, :focus-within) .thumb {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #4947c51c;
+}
+
+.control:has(input:focus-visible) {
+  border-radius: 6px;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.band input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  direction: rtl;
+  opacity: 0;
+  writing-mode: vertical-lr;
+  cursor: ns-resize;
+}
+
+.band input::-webkit-slider-thumb {
+  width: 16px;
+  height: 14px;
+  appearance: none;
+}

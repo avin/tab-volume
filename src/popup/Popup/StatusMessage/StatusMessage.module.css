@@ -1,0 +1,15 @@
+.message {
+  margin: 12px 22px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.message[data-variant="error"] {
+  border: 1px solid #f1d8dd;
+  background: #fff6f7;
+  color: #87233b;
+}

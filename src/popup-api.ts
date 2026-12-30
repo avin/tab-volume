@@ -1,7 +1,5 @@
 import { request, type TabState } from "./messaging";
 
-export { saveProfile, watchProfile } from "./profile-storage";
-
 export async function openTab(): Promise<TabState> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) {

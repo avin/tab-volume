@@ -1,0 +1,66 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 74px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brandMark {
+  display: flex;
+  flex: 0 0 35px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 35px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.brandMark i {
+  width: 2px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.brandMark i:nth-child(2),
+.brandMark i:nth-child(4) {
+  height: 12px;
+}
+
+.brandMark i:nth-child(3) {
+  height: 18px;
+}
+
+.brandText {
+  min-width: 0;
+}
+
+.brandText h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 680;
+  line-height: 19.5px;
+  letter-spacing: -0.3px;
+}
+
+.brandText p {
+  overflow: hidden;
+  margin: 3px 0 0;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
