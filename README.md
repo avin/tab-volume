@@ -15,7 +15,7 @@ A Chrome extension with per-site volume and audio effects.
 
 ## Use
 
-Click the toolbar icon in a tab to apply its site's profile. Chrome requires this click for each new tab. The icon is blue while audio processing is active and gray when it is off. Audio processing continues after the popup closes. Use the processing switch to bypass the effects for that tab.
+Click the toolbar icon in a tab to apply its site's profile. Chrome requires this click in each new tab and after moving to another site. The popup shows a tip about this until you select **Got it**. The icon is blue while audio processing is active and gray when it is off. Audio processing continues after the popup closes. Use the processing switch to bypass the effects for that tab.
 
 Changes save locally in Chrome and apply to other tabs of the same hostname where processing is already active. Subdomains have separate profiles. **Reset** restores all controls for the current hostname.
 
@@ -25,7 +25,7 @@ The extension processes tab audio and saves settings on your device. See the [pr
 
 ## Privacy policy
 
-Tab Volume reads the hostname of the tab you open it on to find and save the audio settings for that site. Hostnames, audio settings, and presets are saved in Chrome's local extension storage until you uninstall the extension. The bypass setting for each tab is kept for the current browser session.
+Tab Volume reads the hostname of the tab you open it on to find and save the audio settings for that site. Hostnames, audio settings, and presets are saved in Chrome's local extension storage until you uninstall the extension. The bypass setting for each tab is kept for the current browser session. The extension also remembers locally that you dismissed the tip in the popup.
 
 Tab Volume processes the selected tab's audio on your device and plays it back with your settings. It does not record or retain the audio or access your microphone or camera.
 

@@ -1,0 +1,47 @@
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 22px 0;
+  padding: 8px 8px 8px 12px;
+  border-radius: 8px;
+  background: #eaf2fe;
+  color: var(--accent-dark);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.tip p {
+  flex: 1;
+  margin: 0;
+}
+
+.tip strong {
+  display: block;
+  font-weight: 650;
+}
+
+.tip button {
+  flex: none;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-weight: 650;
+}
+
+.tip button:hover {
+  background: #d5e5fd;
+}
