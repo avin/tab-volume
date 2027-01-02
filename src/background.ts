@@ -1,6 +1,7 @@
 import { errorMessage, request, respond, type BackgroundMessage, type TabState } from "./messaging";
 import { hostnameFromUrl, type Profile } from "./profile";
 import { readProfile, readSiteProfile, watchProfiles } from "./profile-storage";
+import { syncWindowFullscreen } from "./window-fullscreen";
 
 const OFFSCREEN_PAGE = "offscreen.html";
 let operations: Promise<unknown> = Promise.resolve();
@@ -87,6 +88,11 @@ async function refreshAction(tabId: number): Promise<void> {
   ]);
 }
 
+async function refreshFullscreen(tabId: number, pageFullscreen: boolean): Promise<void> {
+  const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+  await syncWindowFullscreen(tabId, pageFullscreen && tab?.active === true);
+}
+
 async function openTab(tabId: number): Promise<TabState> {
   const hostname = await tabHostname(tabId);
   const key = bypassKey(tabId);
@@ -155,10 +161,22 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
   }).catch(console.error);
 });
 
-chrome.tabCapture.onStatusChanged.addListener(({ tabId, status }) => {
+chrome.tabCapture.onStatusChanged.addListener(({ tabId, status, fullscreen }) => {
+  void enqueue(() => refreshFullscreen(tabId, status === "active" && fullscreen)).catch(
+    console.error,
+  );
   if (status !== "pending") {
     void enqueue(() => refreshAction(tabId)).catch(console.error);
   }
+});
+
+// Restore the tab strip when the user switches away from a fullscreen tab.
+chrome.tabs.onActivated.addListener(() => {
+  void enqueue(async () => {
+    for (const { tabId, status, fullscreen } of await chrome.tabCapture.getCapturedTabs()) {
+      await refreshFullscreen(tabId, status === "active" && fullscreen);
+    }
+  }).catch(console.error);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

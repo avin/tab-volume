@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Volume",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Per-site volume, mono, equalizer, compressor, and limiter for Chrome tab audio.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "offscreen", "storage", "tabCapture"],
